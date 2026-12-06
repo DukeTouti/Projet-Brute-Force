@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Tableau de bord — Tentatives de connexion</title>
+	<style>
+		body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 2rem; }
+		h1 { font-size: 1.3rem; }
+		.meta { color: #94a3b8; font-size: .85rem; margin-bottom: 1rem; }
+		table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 8px; overflow: hidden; }
+		th, td { padding: .6rem .8rem; text-align: left; font-size: .9rem; }
+		th { background: #334155; color: #cbd5e1; }
+		tr:nth-child(even) td { background: #263449; }
+		.ok { color: #4ade80; font-weight: 600; }
+		.fail { color: #f87171; font-weight: 600; }
+		.count { display: inline-block; margin-right: 1.5rem; }
+	</style>
+</head>
+<body>
+	<h1>Tentatives de connexion — temps réel</h1>
+	<div class="meta">
+		<span class="count">Total affiché : <b id="total">0</b></span>
+		<span class="count">Échecs : <b id="fails" class="fail">0</b></span>
+		<span class="count">Succès : <b id="oks" class="ok">0</b></span>
+		<span>Rafraîchissement auto toutes les 2 s</span>
+	</div>
+	<table>
+		<thead>
+			<tr><th>Heure</th><th>Identifiant</th><th>IP</th><th>Résultat</th></tr>
+		</thead>
+		<tbody id="rows"></tbody>
+	</table>
+
+	<script>
+		async function refresh() {
+			try {
+				const res = await fetch("/attempts");
+				const data = await res.json();
+				const tbody = document.getElementById("rows");
+				tbody.innerHTML = "";
+				let fails = 0, oks = 0;
+				for (const a of data) {
+					const tr = document.createElement("tr");
+					const heure = new Date(a.ts * 1000).toLocaleTimeString();
+					const ok = a.success === 1;
+					if (ok) oks++; else fails++;
+					tr.innerHTML =
+						"<td>" + heure + "</td>" +
+						"<td>" + a.username + "</td>" +
+						"<td>" + (a.ip || "") + "</td>" +
+						"<td class='" + (ok ? "ok" : "fail") + "'>" +
+						(ok ? "succès" : "échec") + "</td>";
+					tbody.appendChild(tr);
+				}
+				document.getElementById("total").textContent = data.length;
+				document.getElementById("fails").textContent = fails;
+				document.getElementById("oks").textContent = oks;
+			} catch (e) { /* serveur momentanément indisponible */ }
+		}
+		refresh();
+		setInterval(refresh, 2000);
+	</script>
+</body>
+</html>
+
+
