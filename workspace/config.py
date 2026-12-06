@@ -1,23 +1,25 @@
 """
 Configuration centrale du projet.
 
-Le coeur de la démo : chaque protection s'active ou se désactive ici.
-Pour la démonstration, on lance l'attaque une fois avec tout à False
-(elle réussit), puis on repasse chaque protection à True (elle échoue).
+Le coeur de la demo : chaque protection s'active ou se desactive ici.
+Pour la demonstration, on lance l'attaque une fois avec tout a False
+(elle reussit), puis on repasse chaque protection a True (elle echoue).
 """
 
 # --- Interrupteurs des contre-mesures ---
-CAPTCHA_ENABLED = False      # bloque les robots automatisés
-LOCKOUT_ENABLED = False      # verrouille le compte après trop d'échecs
-TWO_FACTOR_ENABLED = False   # exige un code temporaire (2FA) après le mot de passe
+CAPTCHA_ENABLED = False      # bloque les robots automatises
+LOCKOUT_ENABLED = False      # verrouille le compte apres trop d'echecs
+TWO_FACTOR_ENABLED = False   # exige un code temporaire (2FA) apres le mot de passe
 
-# --- Réglages du verrouillage de compte ---
-LOCKOUT_MAX_ATTEMPTS = 5     # nombre d'échecs avant verrouillage
-LOCKOUT_WINDOW_SECONDS = 300 # fenêtre d'observation des échecs (5 min)
-LOCKOUT_DURATION_SECONDS = 120  # durée du verrouillage (2 min)
+# --- Reglages du verrouillage de compte ---
+# Regle : LOCKOUT_MAX_ATTEMPTS echecs dans la fenetre LOCKOUT_DURATION_SECONDS
+# => le compte est verrouille, et le reste jusqu'a ce que ces echecs vieillissent
+# (soit LOCKOUT_DURATION_SECONDS sans nouvelle tentative).
+LOCKOUT_MAX_ATTEMPTS = 5
+LOCKOUT_DURATION_SECONDS = 120
 
-# --- Limitation de débit (rate limiting) ---
-# S'applique même quand le verrouillage est désactivé, pour freiner le script.
+# --- Limitation de debit (rate limiting) ---
+# S'applique meme quand le verrouillage est desactive, pour freiner le script.
 RATE_LIMIT = "10 per minute"
 
 # --- Divers ---
