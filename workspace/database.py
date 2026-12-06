@@ -13,7 +13,7 @@ import config
 
 def get_connection():
 	conn = sqlite3.connect(config.DATABASE)
-	conn.row_factory = sqlite3.Row  # acces aux colonnes par leur nom
+	conn.row_factory = sqlite3.Row
 	return conn
 
 
@@ -50,6 +50,17 @@ def get_user(username):
 	).fetchone()
 	conn.close()
 	return user
+
+
+def set_totp_secret(username, secret):
+	"""Enregistre (ou met a jour) le secret 2FA d'un compte. Pour l'enrolement."""
+	conn = get_connection()
+	conn.execute(
+		"UPDATE users SET totp_secret = ? WHERE username = ?",
+		(secret, username),
+	)
+	conn.commit()
+	conn.close()
 
 
 def log_attempt(username, ip, success):
@@ -90,7 +101,7 @@ def last_failure_ts(username, window_seconds):
 
 
 def recent_attempts(limit=50):
-	"""Les dernieres tentatives, pour le tableau de bord (Membre 2)."""
+	"""Les dernieres tentatives, pour le tableau de bord."""
 	conn = get_connection()
 	rows = conn.execute(
 		"SELECT username, ip, success, ts FROM attempts "
@@ -107,3 +118,7 @@ def clear_attempts():
 	conn.execute("DELETE FROM attempts")
 	conn.commit()
 	conn.close()
+	
+	
+	
+
